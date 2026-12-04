@@ -51,6 +51,17 @@ The server serves both the frontend and API. No API credentials are sent to or s
 - `PUT /api/settings`
 - `GET /api/system/status`
 
+## Phase 3 setup
+
+Fish Audio text-to-speech is integrated through `POST /api/voice/tts` and `GET /api/voice/config`.
+
+1. Set `FISH_API_KEY` in `.env`.
+2. Choose an approved original voice in Fish Audio and set `FISH_REFERENCE_ID` to its reference ID.
+3. Restart the server.
+4. Open the J.A.R.V.I.S. interface and submit a chat or use the stop/mute controls.
+
+Audio is cached locally under `backend/cache/tts/`, and the directory is ignored by Git. A missing reference ID deliberately blocks synthesis rather than using a random voice. Browser speech recognition and wake-word listening remain separate later-phase work.
+
 ## Security
 
 - Keep `.env` out of Git; it is ignored by `.gitignore`.
