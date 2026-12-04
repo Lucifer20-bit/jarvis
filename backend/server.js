@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
@@ -12,10 +12,13 @@ import conversationsRouter from './routes/conversations.js';
 import settingsRouter from './routes/settings.js';
 import statusRouter from './routes/status.js';
 import voiceRouter from './routes/voice.js';
+import memoryRouter from './routes/memory.js';
+
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+dotenv.config({ path: path.join(rootDir, '.env') });
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET === 'CHANGE_ME_TO_A_LONG_RANDOM_VALUE') {
   console.warn('SESSION_SECRET is not configured securely. Set a long random value in .env before deployment.');
@@ -61,6 +64,7 @@ app.use('/api/conversations', conversationsRouter);
 app.use('/api/settings', settingsRouter);
 app.use('/api/system/status', statusRouter);
 app.use('/api/voice', voiceRouter);
+app.use('/api/memories', memoryRouter);
 
 app.use(express.static(path.join(rootDir, 'frontend'), {
   extensions: ['html'],

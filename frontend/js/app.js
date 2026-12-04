@@ -115,6 +115,7 @@ function loadPreferences() {
     $('#theme-setting').value = saved.theme === 'dim' ? 'dim' : 'blue';
     $('#motion-setting').checked = saved.reduceMotion !== true;
     $('#wake-setting').checked = saved.wakeWord === true;
+    $('#memory-setting').checked = saved.memoryEnabled !== false;
     applyPreferences();
   } catch {
     localStorage.removeItem('jarvis-ui-preferences');
@@ -130,7 +131,8 @@ function applyPreferences() {
     localStorage.setItem('jarvis-ui-preferences', JSON.stringify({
       theme,
       reduceMotion,
-      wakeWord: $('#wake-setting').checked
+      wakeWord: $('#wake-setting').checked,
+      memoryEnabled: $('#memory-setting').checked
     }));
     $('#settings-saved').textContent = 'Changes saved in this browser';
     void saveBackendSettings();
@@ -312,12 +314,55 @@ function startVoiceTurn(transcript) {
   $('#chat-form').requestSubmit();
 }
 
+async function refreshMemories() {
+  const list = $('#memory-list');
+  list.textContent = 'Loading memories…';
+  try {
+    const response = await fetch('/api/memories');
+    if (!response.ok) throw new Error('Memory list unavailable');
+    const data = await response.json();
+    list.replaceChildren();
+    if (!data.memories.length) {
+      const empty = document.createElement('p');
+      empty.textContent = 'No stored memories.';
+      list.append(empty);
+      return;
+    }
+    data.memories.forEach((memory) => {
+      const item = document.createElement('div');
+      item.className = 'memory-item';
+      const copy = document.createElement('span');
+      const title = document.createElement('b');
+      title.textContent = memory.category;
+      const content = document.createElement('small');
+      content.textContent = memory.content;
+      copy.append(title, content);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = 'DELETE';
+      remove.addEventListener('click', async () => {
+        const deleted = await fetch(`/api/memories/${memory.id}`, { method: 'DELETE' });
+        if (deleted.ok) {
+          item.remove();
+          showToast('Memory deleted.');
+        } else {
+          showToast('Memory could not be deleted.');
+        }
+      });
+      item.append(copy, remove);
+      list.append(item);
+    });
+  } catch {
+    list.textContent = 'Memory service unavailable.';
+  }
+}
+
 async function saveBackendSettings() {
   const payload = {
     theme: $('#theme-setting').value,
     reduceMotion: $('#motion-setting').checked === false,
     wakeWord: $('#wake-setting').checked,
-    memoryEnabled: true,
+    memoryEnabled: $('#memory-setting').checked,
     speechSpeed: 1,
     voiceVolume: 1
   };
@@ -341,10 +386,11 @@ function initialize() {
   loadPreferences();
   syncBackendStatus();
 
-  $('#open-settings').addEventListener('click', openSettings);
-  $('#open-settings-secondary').addEventListener('click', openSettings);
+  $('#open-settings').addEventListener('click', () => { openSettings(); void refreshMemories(); });
+  $('#open-settings-secondary').addEventListener('click', () => { openSettings(); void refreshMemories(); });
   $('#done-settings').addEventListener('click', () => $('#settings-dialog').close());
-  ['#theme-setting', '#motion-setting', '#wake-setting'].forEach((selector) => {
+  $('#refresh-memories').addEventListener('click', refreshMemories);
+  ['#theme-setting', '#motion-setting', '#wake-setting', '#memory-setting'].forEach((selector) => {
     $(selector).addEventListener('change', applyPreferences);
   });
 

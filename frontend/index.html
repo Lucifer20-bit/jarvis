@@ -109,7 +109,9 @@
       <div class="settings-notice"><span>i</span><p>Settings are saved in this browser only. API credentials are never requested or stored by this Phase 1 interface.</p></div>
       <label class="setting-row"><span><b>Interface theme</b><small>Display appearance</small></span><select id="theme-setting"><option value="blue">Holographic blue</option><option value="dim">Low-light cyan</option></select></label>
       <label class="setting-row"><span><b>Motion effects</b><small>Reactor and HUD animations</small></span><input id="motion-setting" type="checkbox" checked></label>
-      <label class="setting-row"><span><b>Wake-word preference</b><small>“Hey JARVIS” (not active in this phase)</small></span><input id="wake-setting" type="checkbox"></label>
+      <label class="setting-row"><span><b>Wake-word preference</b><small>“Hey JARVIS” browser activation</small></span><input id="wake-setting" type="checkbox"></label>
+      <label class="setting-row"><span><b>Conversation memory</b><small>Allow authorized preferences to be recalled</small></span><input id="memory-setting" type="checkbox" checked></label>
+      <div class="memory-manager"><div class="memory-manager-heading"><span><b>Stored memories</b><small>Session-authorized local records</small></span><button id="refresh-memories" type="button">REFRESH</button></div><div id="memory-list" class="memory-list"><p>No memories loaded.</p></div></div>
       <div class="settings-service"><span class="panel-kicker">SERVICE CONFIGURATION</span><p>OpenAI, Fish Audio, speech recognition, memory, and internet search become configurable after the secure backend is implemented.</p></div>
     </div>
     <div class="dialog-actions"><span id="settings-saved" aria-live="polite">Changes save automatically</span><button class="primary-button" id="done-settings" type="button">DONE</button></div>

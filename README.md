@@ -51,6 +51,18 @@ The server serves both the frontend and API. No API credentials are sent to or s
 - `PUT /api/settings`
 - `GET /api/system/status`
 
+## Phase 5 setup
+
+Persistent memory is opt-in and session-owned:
+
+- `GET /api/memories` lists saved records for the current browser session.
+- `POST /api/memories` stores an authorized preference or project detail.
+- `DELETE /api/memories/:id` removes one record.
+- Conversation memory can be disabled in System Settings.
+- Saved memories are retrieved only for chat context and are never exposed through public secrets or frontend API configuration.
+
+Start fresh by creating a new conversation from the backend; existing memory remains under the user's session until explicitly deleted or memory is disabled.
+
 ## Phase 4 setup
 
 Browser voice conversations are enabled through the Web Speech API:

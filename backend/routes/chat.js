@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { randomUUID } from 'node:crypto';
 import { db, getOrCreateUser, touchConversation } from '../database/db.js';
 import { generateResponse, getOpenAIStatus } from '../services/openai.js';
+import { getRelevantMemories } from '../services/memory.js';
 
 const router = Router();
 
@@ -57,7 +58,13 @@ router.post('/', async (req, res) => {
       LIMIT 40
     `).all(conversation.id);
 
-    const result = await generateResponse({ messages: history });
+    const settings = db.prepare('SELECT memory_enabled FROM user_settings WHERE user_id = ?').get(user.id);
+    const memoryEnabled = settings ? Boolean(settings.memory_enabled) : true;
+    const context = memoryEnabled
+      ? getRelevantMemories(user.id).map((memory) => ({ role: 'system', content: `Remembered user context: ${memory.content}` }))
+      : [];
+
+    const result = await generateResponse({ messages: [...context, ...history] });
     db.prepare('INSERT INTO messages (conversation_id, role, content) VALUES (?, ?, ?)')
       .run(conversation.id, 'assistant', result.text);
     touchConversation(conversation.id);
