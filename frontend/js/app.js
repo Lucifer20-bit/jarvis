@@ -4,6 +4,8 @@ const $$ = (selector) => [...document.querySelectorAll(selector)];
 const clockOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
 const dateOptions = { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' };
 let toastTimer;
+let jarvisAudio = null;
+let voiceMuted = false;
 
 function updateClock() {
   const now = new Date();
@@ -144,8 +146,59 @@ async function syncBackendStatus() {
     if (pills[1]) { pills[1].textContent = status.openai === 'configured' ? 'CONFIGURED' : 'NOT CONFIGURED'; pills[1].className = `state-pill ${status.openai === 'configured' ? 'state-ready' : 'state-pending'}`; }
     if (pills[2]) { pills[2].textContent = status.voice === 'configured' ? 'CONFIGURED' : 'NOT CONFIGURED'; pills[2].className = `state-pill ${status.voice === 'configured' ? 'state-ready' : 'state-pending'}`; }
     $('.terminal-foot span:last-child').textContent = status.openai === 'configured' ? 'AI ONLINE' : 'AI NOT CONFIGURED';
+
+    const voiceResponse = await fetch('/api/voice/config');
+    if (voiceResponse.ok) {
+      const voice = await voiceResponse.json();
+      $('#voice-status').textContent = voice.configured ? 'Fish Audio ready' : 'Voice reference not configured';
+      $('.voice-copy small').textContent = voice.referenceConfigured
+        ? `${voice.model} voice service ready`
+        : 'Select an approved voice reference in Fish Audio.';
+    }
   } catch {
     showToast('Backend is not reachable. The interface remains in local preview mode.');
+  }
+}
+
+function stopSpeaking() {
+  if (jarvisAudio) {
+    jarvisAudio.pause();
+    jarvisAudio.currentTime = 0;
+    if (jarvisAudio.src) URL.revokeObjectURL(jarvisAudio.src);
+    jarvisAudio = null;
+  }
+  $('#reactor-stage').dataset.state = 'standby';
+  $('#reactor-state').textContent = 'STANDBY';
+}
+
+async function speakResponse(text) {
+  if (voiceMuted) return;
+  try {
+    const response = await fetch('/api/voice/tts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text })
+    });
+    if (!response.ok) {
+      const data = await response.json();
+      systemNotice(data.setup || data.error || 'Fish Audio could not generate speech.');
+      return;
+    }
+
+    stopSpeaking();
+    const blob = await response.blob();
+    jarvisAudio = new Audio(URL.createObjectURL(blob));
+    jarvisAudio.onended = () => {
+      URL.revokeObjectURL(jarvisAudio.src);
+      jarvisAudio = null;
+      $('#reactor-stage').dataset.state = 'standby';
+      $('#reactor-state').textContent = 'STANDBY';
+    };
+    $('#reactor-stage').dataset.state = 'speaking';
+    $('#reactor-state').textContent = 'SPEAKING';
+    await jarvisAudio.play();
+  } catch {
+    systemNotice('Speech playback failed or the browser blocked audio.');
   }
 }
 
@@ -187,7 +240,17 @@ function initialize() {
 
   $('#voice-button').addEventListener('click', () => showToast('Voice interaction is not connected yet. No microphone has been activated.'));
   $('#mic-status').addEventListener('click', () => showToast('Voice services will be configured in a later phase.'));
-  $('#voice-info').addEventListener('click', () => showToast('Fish Audio and speech recognition setup is part of the voice integration phase.'));
+  $('#voice-info').addEventListener('click', () => showToast('Set FISH_REFERENCE_ID in .env to enable the configured JARVIS voice.'));
+  $('#stop-speaking').addEventListener('click', () => {
+    stopSpeaking();
+    showToast('Speech playback stopped.');
+  });
+  $('#mute-speaking').addEventListener('click', () => {
+    voiceMuted = !voiceMuted;
+    $('#mute-speaking').textContent = voiceMuted ? 'UNMUTE' : 'MUTE';
+    if (voiceMuted) stopSpeaking();
+    showToast(voiceMuted ? 'JARVIS speech muted.' : 'JARVIS speech unmuted.');
+  });
 
   $$('.quick-card').forEach((button) => {
     button.addEventListener('click', () => runQuickCommand(button.dataset.command));
@@ -223,12 +286,7 @@ function initialize() {
       }
       appendMessage(data.message, 'assistant-message');
       recordActivity(`Response received · ${data.model}`);
-      $('#reactor-stage').dataset.state = 'speaking';
-      $('#reactor-state').textContent = 'SPEAKING';
-      window.setTimeout(() => {
-        $('#reactor-stage').dataset.state = 'standby';
-        $('#reactor-state').textContent = 'STANDBY';
-      }, 2200);
+      void speakResponse(data.message);
     } catch {
       systemNotice('The backend is unreachable. The message was not sent to OpenAI.');
       recordActivity('Backend unreachable', '—');

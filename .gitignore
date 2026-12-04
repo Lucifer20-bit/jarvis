@@ -3,5 +3,6 @@ node_modules/
 *.db
 *.db-shm
 *.db-wal
+backend/cache/
 npm-debug.log*
 .DS_Store

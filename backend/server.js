@@ -11,6 +11,7 @@ import chatRouter from './routes/chat.js';
 import conversationsRouter from './routes/conversations.js';
 import settingsRouter from './routes/settings.js';
 import statusRouter from './routes/status.js';
+import voiceRouter from './routes/voice.js';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
@@ -59,6 +60,7 @@ app.use('/api/chat', chatRouter);
 app.use('/api/conversations', conversationsRouter);
 app.use('/api/settings', settingsRouter);
 app.use('/api/system/status', statusRouter);
+app.use('/api/voice', voiceRouter);
 
 app.use(express.static(path.join(rootDir, 'frontend'), {
   extensions: ['html'],
