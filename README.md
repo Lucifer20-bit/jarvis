@@ -1,27 +1,70 @@
-# J.A.R.V.I.S. — Phase 1 HUD
+# J.A.R.V.I.S. — Personal Intelligence System
 
-Phase 1 delivers the responsive holographic dashboard and its local interface interactions. This is intentionally a frontend-only phase: the AI, backend, Fish Audio, microphone, search, and persistent memory integrations are not connected yet. The interface labels these dependencies honestly rather than simulating successful service calls.
+## Phase 1 and 2 status
 
-## Run the Phase 1 interface
+Phase 1 provides the responsive J.A.R.V.I.S. holographic interface. Phase 2 adds the Node.js/Express backend, secure configuration, SQLite persistence, conversation APIs, settings APIs, real OpenAI Responses API integration, and frontend chat/status wiring.
 
-Open `frontend/index.html` in a modern browser, or use a static-file server such as the VS Code Live Server extension and open the `frontend` folder. No package installation or API credentials are required for this phase. Google Fonts are loaded from Google Fonts when network access is available; local system font fallbacks are included.
+Fish Audio, speech recognition, wake-word listening, internet search, memory controls, and computer automation remain later phases.
 
-## Available in this phase
+## Run locally
 
-- Responsive J.A.R.V.I.S. HUD with animated reactor, live local clock/date, service-readiness indicators, telemetry visualization, activity log, quick commands, and conversation terminal.
-- Local time/date and interface status quick commands work in-browser. Internet search clearly reports that it is not connected.
-- Conversation input is displayed locally only and is never sent to a service.
-- Settings dialog supports local theme, motion, and wake-word preference toggles. These preferences are stored in browser local storage; the wake-word preference does not activate listening.
-- CPU, memory, and network graphics are illustrative interface metrics, not real operating-system readings.
+1. Install dependencies:
 
-## Next phases
+   ```bash
+   npm install
+   ```
 
-1. Implement the Node.js/Express backend, secure environment configuration, SQLite schema, and OpenAI Responses API integration.
-2. Add Fish Audio TTS configuration and service diagnostics.
-3. Add transcription and controlled voice conversation.
-4. Add opt-in persistent memory and user controls.
-5. Add a server-side web-search provider.
-6. Add a separately trusted local automation agent with explicit allowlists and approval gates.
-7. Test security, responsiveness, and performance.
+2. Configure the project:
 
-Do not put API keys in the frontend. Backend secrets and provider configuration will be added only when their respective integration phases begin.
+   - Copy `.env.example` to `.env`.
+   - Set `OPENAI_API_KEY` to a valid OpenAI API key.
+   - Set `OPENAI_MODEL` to a supported Responses API model.
+   - Replace `SESSION_SECRET` with a long, unique random value.
+
+3. Start the server:
+
+   ```bash
+   npm start
+   ```
+
+4. Open `http://localhost:3000`.
+
+The server serves both the frontend and API. No API credentials are sent to or stored in the browser.
+
+## Phase 2 capabilities
+
+- Express REST API with Helmet, CORS, rate limiting, secure HTTP-only sessions, validation, and request error handling.
+- SQLite database in `backend/jarvis.db` with users, conversations, messages, memories, settings, voice settings, activity logs, and API usage records.
+- OpenAI Responses API integration through `backend/services/openai.js`.
+- Conversational context retained in SQLite and limited to relevant recent messages.
+- Browser status panel reporting backend, AI, voice, and host readiness.
+- Database-backed settings and browser preference fallback.
+- Clear 503 setup guidance when OpenAI is not configured.
+
+## API routes
+
+- `POST /api/chat`
+- `GET /api/conversations`
+- `POST /api/conversations`
+- `GET /api/conversations/:conversationId`
+- `GET /api/settings`
+- `PUT /api/settings`
+- `GET /api/system/status`
+
+## Security
+
+- Keep `.env` out of Git; it is ignored by `.gitignore`.
+- Never put provider keys in frontend JavaScript or HTML.
+- Replace the sample session secret before deployment.
+- Use HTTPS and secure deployment cookies in production.
+- Fish Audio and transcription credentials will remain server-only in later phases.
+
+## Validation
+
+Run:
+
+```bash
+npm run check
+```
+
+The server can then be tested at `http://localhost:3000/api/system/status`.
