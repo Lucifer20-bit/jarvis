@@ -51,6 +51,18 @@ The server serves both the frontend and API. No API credentials are sent to or s
 - `PUT /api/settings`
 - `GET /api/system/status`
 
+## Phase 4 setup
+
+Browser voice conversations are enabled through the Web Speech API:
+
+- Press the microphone button to request browser speech recognition.
+- Interim and final transcripts appear in the communication input.
+- The final transcript follows the same validated chat API as typed messages.
+- Stop and mute controls interrupt or silence Fish Audio playback.
+- Wake-word preference accepts `Hey JARVIS` phrasing when enabled, but this is not continuous background listening.
+
+Microphone permission must be granted in the browser, and secure-context restrictions normally require `localhost` or HTTPS. Speech-recognition provider availability varies by browser, with Chrome/Edge typically providing the best support. Browser speech recognition may send audio to the browser vendor; it is separate from Fish Audio output. No OpenAI or Fish key is exposed by the frontend.
+
 ## Phase 3 setup
 
 Fish Audio text-to-speech is integrated through `POST /api/voice/tts` and `GET /api/voice/config`.

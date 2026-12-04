@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <script src="js/app.js" defer></script>
+  <script src="js/app.js?v=phase4" defer></script>
 </head>
 <body>
   <div class="ambient ambient-a" aria-hidden="true"></div>
@@ -23,7 +23,7 @@
       </a>
       <div class="topbar-center"><span class="online-dot"></span><span>SYSTEM ONLINE</span><span class="divider"></span><span id="header-time" class="mono">--:--:--</span></div>
       <div class="topbar-actions">
-        <button class="icon-button mic-status" id="mic-status" type="button" title="Voice controls are not connected in Phase 1" aria-label="Voice controls not connected"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M9 21.5h6"></path></svg></button>
+        <button class="icon-button mic-status" id="mic-status" type="button" title="Start microphone transcription" aria-label="Start microphone transcription"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M9 21.5h6"></path></svg></button>
         <button class="icon-button" id="open-settings" type="button" title="Open settings" aria-label="Open settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="m19.4 15 .1.1 1.1.9-1.1 1.9-1.3-.5a7.8 7.8 0 0 1-1.7 1l-.2 1.4h-2.2l-.3-1.4a7.8 7.8 0 0 1-1.8-1l-1.3.5-1.1-1.9 1.1-.9a7.4 7.4 0 0 1 0-2l-1.1-.9 1.1-1.9 1.3.5a7.8 7.8 0 0 1 1.8-1l.3-1.4h2.2l.2 1.4a7.8 7.8 0 0 1 1.7 1l1.3-.5 1.1 1.9-1.1.9a7.4 7.4 0 0 1 0 2Z" transform="translate(-2 -2)"></path></svg></button>
         <div class="avatar" aria-label="User profile">S</div>
       </div>
@@ -70,8 +70,8 @@
         </div>
         <section class="voice-console panel">
           <div class="voice-main">
-            <button class="mic-button" id="voice-button" type="button" aria-label="Voice interaction is not available yet" aria-describedby="voice-status"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M9 21.5h6"></path></svg></button>
-            <div class="voice-copy"><span class="panel-kicker">VOICE INTERFACE</span><strong id="voice-status">Voice services not configured</strong><small>Microphone interaction will be enabled in a later phase.</small></div>
+            <button class="mic-button" id="voice-button" type="button" aria-label="Start microphone transcription" aria-describedby="voice-status"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M9 21.5h6"></path></svg></button>
+            <div class="voice-copy"><span class="panel-kicker">VOICE INTERFACE</span><strong id="voice-status">Checking microphone</strong><small>Browser speech recognition status is loading.</small></div>
           </div>
           <div class="voice-visualizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="voice-actions"><button class="text-action" id="stop-speaking" type="button">STOP</button><button class="text-action" id="mute-speaking" type="button">MUTE</button><button class="text-action" id="voice-info" type="button">VOICE SETUP <span>↗</span></button></div>

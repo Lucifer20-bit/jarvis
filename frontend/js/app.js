@@ -6,6 +6,9 @@ const dateOptions = { weekday: 'long', month: 'long', day: 'numeric', year: 'num
 let toastTimer;
 let jarvisAudio = null;
 let voiceMuted = false;
+let speechRecognition = null;
+let isListening = false;
+let wakeWordAwaitingCommand = false;
 
 function updateClock() {
   const now = new Date();
@@ -150,10 +153,11 @@ async function syncBackendStatus() {
     const voiceResponse = await fetch('/api/voice/config');
     if (voiceResponse.ok) {
       const voice = await voiceResponse.json();
-      $('#voice-status').textContent = voice.configured ? 'Fish Audio ready' : 'Voice reference not configured';
-      $('.voice-copy small').textContent = voice.referenceConfigured
-        ? `${voice.model} voice service ready`
-        : 'Select an approved voice reference in Fish Audio.';
+      if (!voice.configured) {
+        $('.voice-copy small').textContent = 'Fish Audio voice reference not configured.';
+      } else {
+        $('.voice-copy small').textContent = `${voice.model} · ${speechRecognition ? 'Speech recognition ready' : 'Speech recognition unavailable'}`;
+      }
     }
   } catch {
     showToast('Backend is not reachable. The interface remains in local preview mode.');
@@ -202,6 +206,112 @@ async function speakResponse(text) {
   }
 }
 
+function createSpeechRecognition() {
+  const SpeechRecognitionApi = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognitionApi) return null;
+
+  const recognition = new SpeechRecognitionApi();
+  recognition.continuous = false;
+  recognition.interimResults = true;
+  recognition.lang = 'en-GB';
+
+  recognition.onstart = () => {
+    isListening = true;
+    $('#reactor-stage').dataset.state = 'listening';
+    $('#reactor-state').textContent = 'LISTENING';
+    $('#voice-status').textContent = 'Listening…';
+    $('.voice-copy small').textContent = 'Speak naturally. Release will send your command.';
+    $('#voice-button').classList.add('is-listening');
+  };
+
+  recognition.onresult = (event) => {
+    let interim = '';
+    let finalText = '';
+    for (let index = event.resultIndex; index < event.results.length; index += 1) {
+      const transcript = event.results[index][0].transcript.trim();
+      if (event.results[index].isFinal) finalText += `${transcript} `;
+      else interim += transcript;
+    }
+
+    const liveText = (finalText || interim).trim();
+    if (liveText) {
+      $('#chat-input').value = liveText;
+      $('#chat-input').style.height = 'auto';
+      $('#chat-input').style.height = `${Math.min($('#chat-input').scrollHeight, 100)}px`;
+      $('#voice-status').textContent = liveText;
+    }
+
+    if (finalText.trim()) {
+      const normalized = finalText.trim();
+      if (wakeWordAwaitingCommand) {
+        wakeWordAwaitingCommand = false;
+        startVoiceTurn(normalized);
+      } else {
+        const containsWakeWord = /^hey\s+jarvis\b/i.test(normalized);
+        if ($('#wake-setting').checked && !containsWakeWord) {
+          $('#voice-status').textContent = 'Say Hey JARVIS first';
+          return;
+        }
+        startVoiceTurn(normalized.replace(/^hey\s+jarvis[,\s]?/i, '').trim());
+      }
+    }
+  };
+
+  recognition.onend = () => {
+    isListening = false;
+    $('#voice-button').classList.remove('is-listening');
+    if ($('#reactor-stage').dataset.state === 'listening') {
+      $('#reactor-stage').dataset.state = 'standby';
+      $('#reactor-state').textContent = 'STANDBY';
+      $('#voice-status').textContent = 'Microphone ready';
+      $('.voice-copy small').textContent = 'Press the microphone to speak.';
+    }
+  };
+
+  recognition.onerror = (event) => {
+    const messages = {
+      'not-allowed': 'Microphone permission was denied. Allow microphone access in browser settings.',
+      'service-not-allowed': 'Browser speech recognition is blocked by this browser or device policy.',
+      'no-speech': 'No speech was detected. Press the microphone to try again.',
+      'audio-capture': 'No microphone was found or it could not be accessed.',
+      'network': 'Browser speech recognition requires network access and may use the browser provider.'
+    };
+    const message = messages[event.error] || `Speech recognition stopped: ${event.error}.`;
+    systemNotice(message);
+    recordActivity('Speech recognition error', '—');
+  };
+
+  return recognition;
+}
+
+function startListening({ wakeCommand = false } = {}) {
+  stopSpeaking();
+  wakeWordAwaitingCommand = wakeCommand;
+  if (!speechRecognition) {
+    systemNotice('Speech recognition is not supported in this browser. Use Chrome or Edge for microphone transcription.');
+    return;
+  }
+  if (isListening) {
+    speechRecognition.stop();
+    return;
+  }
+
+  try {
+    speechRecognition.start();
+  } catch {
+    systemNotice('Microphone recognition could not start. Check browser microphone permissions.');
+  }
+}
+
+function startVoiceTurn(transcript) {
+  if (!transcript) {
+    systemNotice('No command was transcribed. Please try again.');
+    return;
+  }
+  $('#chat-input').value = transcript;
+  $('#chat-form').requestSubmit();
+}
+
 async function saveBackendSettings() {
   const payload = {
     theme: $('#theme-setting').value,
@@ -238,8 +348,16 @@ function initialize() {
     $(selector).addEventListener('change', applyPreferences);
   });
 
-  $('#voice-button').addEventListener('click', () => showToast('Voice interaction is not connected yet. No microphone has been activated.'));
-  $('#mic-status').addEventListener('click', () => showToast('Voice services will be configured in a later phase.'));
+  speechRecognition = createSpeechRecognition();
+  if (!speechRecognition) {
+    $('#voice-status').textContent = 'Speech recognition unavailable';
+    $('.voice-copy small').textContent = 'Use Chrome or Edge for browser microphone transcription.';
+  }
+  if (speechRecognition) {
+    $('#voice-status').textContent = 'Microphone ready';
+  }
+  $('#voice-button').addEventListener('click', () => startListening({ wakeCommand: $('#wake-setting').checked }));
+  $('#mic-status').addEventListener('click', () => startListening({ wakeCommand: $('#wake-setting').checked }));
   $('#voice-info').addEventListener('click', () => showToast('Set FISH_REFERENCE_ID in .env to enable the configured JARVIS voice.'));
   $('#stop-speaking').addEventListener('click', () => {
     stopSpeaking();
@@ -317,7 +435,7 @@ function initialize() {
 
   $('#wake-setting').addEventListener('change', () => {
     if ($('#wake-setting').checked) {
-      showToast('Wake-word preference saved. Listening is not active in this phase.');
+      showToast('Wake-word preference saved. Press the microphone and say Hey JARVIS to activate a turn.');
     }
   });
 }
