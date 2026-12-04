@@ -341,7 +341,7 @@ async function refreshMemories() {
       remove.type = 'button';
       remove.textContent = 'DELETE';
       remove.addEventListener('click', async () => {
-        const deleted = await fetch(`/api/memories/${memory.id}`, { method: 'DELETE' });
+        const deleted = await fetch(`/api/memories/${memory.id}/delete`, { method: 'POST' });
         if (deleted.ok) {
           item.remove();
           showToast('Memory deleted.');

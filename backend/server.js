@@ -13,6 +13,8 @@ import settingsRouter from './routes/settings.js';
 import statusRouter from './routes/status.js';
 import voiceRouter from './routes/voice.js';
 import memoryRouter from './routes/memory.js';
+import { getOrCreateUser } from './database/db.js';
+import { deleteMemory } from './services/memory.js';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 dotenv.config({ path: path.join(rootDir, '.env') });
@@ -59,11 +61,36 @@ app.use('/api', rateLimit({
   message: { error: 'Too many requests. Please wait before trying again.' }
 }));
 
+app.use((req, res, next) => {
+  if (req.path.startsWith('/api/memories')) console.log(`Memory request: ${req.method} ${req.path}`);
+  next();
+});
 app.use('/api/chat', chatRouter);
 app.use('/api/conversations', conversationsRouter);
 app.use('/api/settings', settingsRouter);
 app.use('/api/system/status', statusRouter);
 app.use('/api/voice', voiceRouter);
+app.use((req, res, next) => {
+  if (req.method !== 'DELETE' || !/^\/api\/memories\/\d+$/.test(req.path)) return next();
+  const memoryId = Number(req.path.split('/').pop());
+  if (!Number.isInteger(memoryId) || memoryId < 1) {
+    return res.status(400).json({ error: 'Invalid memory ID' });
+  }
+  const user = getOrCreateUser(req.sessionID);
+  const result = deleteMemory(user.id, memoryId);
+  if (result.changes === 0) return res.status(404).json({ error: 'Memory not found' });
+  res.status(204).send();
+});
+app.post('/api/memories/:id/delete', (req, res) => {
+  const memoryId = Number(req.params.id);
+  if (!Number.isInteger(memoryId) || memoryId < 1) {
+    return res.status(400).json({ error: 'Invalid memory ID' });
+  }
+  const user = getOrCreateUser(req.sessionID);
+  const result = deleteMemory(user.id, memoryId);
+  if (result.changes === 0) return res.status(404).json({ error: 'Memory not found' });
+  res.status(204).send();
+});
 app.use('/api/memories', memoryRouter);
 
 app.use(express.static(path.join(rootDir, 'frontend'), {
