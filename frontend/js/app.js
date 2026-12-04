@@ -128,18 +128,55 @@ function applyPreferences() {
       wakeWord: $('#wake-setting').checked
     }));
     $('#settings-saved').textContent = 'Changes saved in this browser';
+    void saveBackendSettings();
   } catch {
     $('#settings-saved').textContent = 'Browser storage unavailable';
+  }
+}
+
+async function syncBackendStatus() {
+  try {
+    const response = await fetch('/api/system/status');
+    if (!response.ok) throw new Error('Status unavailable');
+    const status = await response.json();
+    const pills = $$('.connection-row .state-pill');
+    if (pills[0]) { pills[0].textContent = 'ONLINE'; pills[0].className = 'state-pill state-ready'; }
+    if (pills[1]) { pills[1].textContent = status.openai === 'configured' ? 'CONFIGURED' : 'NOT CONFIGURED'; pills[1].className = `state-pill ${status.openai === 'configured' ? 'state-ready' : 'state-pending'}`; }
+    if (pills[2]) { pills[2].textContent = status.voice === 'configured' ? 'CONFIGURED' : 'NOT CONFIGURED'; pills[2].className = `state-pill ${status.voice === 'configured' ? 'state-ready' : 'state-pending'}`; }
+    $('.terminal-foot span:last-child').textContent = status.openai === 'configured' ? 'AI ONLINE' : 'AI NOT CONFIGURED';
+  } catch {
+    showToast('Backend is not reachable. The interface remains in local preview mode.');
+  }
+}
+
+async function saveBackendSettings() {
+  const payload = {
+    theme: $('#theme-setting').value,
+    reduceMotion: $('#motion-setting').checked === false,
+    wakeWord: $('#wake-setting').checked,
+    memoryEnabled: true,
+    speechSpeed: 1,
+    voiceVolume: 1
+  };
+  try {
+    await fetch('/api/settings', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch {
+    // Browser preferences remain usable even if the backend is offline.
   }
 }
 
 function initialize() {
   updateClock();
   window.setInterval(updateClock, 1000);
-  $('#cpu-value').textContent = 'SIM 34%';
-  $('#memory-value').textContent = 'SIM 58%';
-  $('#network-value').textContent = 'SIMULATED';
+  $('#cpu-value').textContent = 'HOST DATA';
+  $('#memory-value').textContent = 'HOST DATA';
+  $('#network-value').textContent = 'NOT EXPOSED';
   loadPreferences();
+  syncBackendStatus();
 
   $('#open-settings').addEventListener('click', openSettings);
   $('#open-settings-secondary').addEventListener('click', openSettings);
@@ -156,7 +193,7 @@ function initialize() {
     button.addEventListener('click', () => runQuickCommand(button.dataset.command));
   });
 
-  $('#chat-form').addEventListener('submit', (event) => {
+  $('#chat-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     const input = $('#chat-input');
     const text = input.value.trim();
@@ -164,8 +201,42 @@ function initialize() {
     appendMessage(text, 'user-message');
     input.value = '';
     input.style.height = '';
-    systemNotice('Message is shown locally only; it was not sent to an AI service. Connect the backend to enable JARVIS conversations.');
-    recordActivity('Local message entered · not sent', '—');
+
+    const submitButton = $('#chat-form button[type="submit"]');
+    submitButton.disabled = true;
+    $('#reactor-stage').dataset.state = 'processing';
+    $('#reactor-state').textContent = 'PROCESSING';
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text })
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        const detail = data.setup || data.error || 'The request failed.';
+        systemNotice(detail);
+        recordActivity('Chat request failed', '—');
+        $('#reactor-stage').dataset.state = 'error';
+        $('#reactor-state').textContent = 'ERROR';
+        return;
+      }
+      appendMessage(data.message, 'assistant-message');
+      recordActivity(`Response received · ${data.model}`);
+      $('#reactor-stage').dataset.state = 'speaking';
+      $('#reactor-state').textContent = 'SPEAKING';
+      window.setTimeout(() => {
+        $('#reactor-stage').dataset.state = 'standby';
+        $('#reactor-state').textContent = 'STANDBY';
+      }, 2200);
+    } catch {
+      systemNotice('The backend is unreachable. The message was not sent to OpenAI.');
+      recordActivity('Backend unreachable', '—');
+      $('#reactor-stage').dataset.state = 'error';
+      $('#reactor-state').textContent = 'ERROR';
+    } finally {
+      submitButton.disabled = false;
+    }
   });
 
   $('#chat-input').addEventListener('input', (event) => {
