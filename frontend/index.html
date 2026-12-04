@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#030912">
+  <meta name="description" content="J.A.R.V.I.S. personal assistant interface">
+  <title>J.A.R.V.I.S. — Personal Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-a" aria-hidden="true"></div>
+  <div class="ambient ambient-b" aria-hidden="true"></div>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="JARVIS home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-copy"><strong>J.A.R.V.I.S.</strong><small>PERSONAL INTELLIGENCE</small></span>
+      </a>
+      <div class="topbar-center"><span class="online-dot"></span><span>SYSTEM ONLINE</span><span class="divider"></span><span id="header-time" class="mono">--:--:--</span></div>
+      <div class="topbar-actions">
+        <button class="icon-button mic-status" id="mic-status" type="button" title="Voice controls are not connected in Phase 1" aria-label="Voice controls not connected"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M9 21.5h6"></path></svg></button>
+        <button class="icon-button" id="open-settings" type="button" title="Open settings" aria-label="Open settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="m19.4 15 .1.1 1.1.9-1.1 1.9-1.3-.5a7.8 7.8 0 0 1-1.7 1l-.2 1.4h-2.2l-.3-1.4a7.8 7.8 0 0 1-1.8-1l-1.3.5-1.1-1.9 1.1-.9a7.4 7.4 0 0 1 0-2l-1.1-.9 1.1-1.9 1.3.5a7.8 7.8 0 0 1 1.8-1l.3-1.4h2.2l.2 1.4a7.8 7.8 0 0 1 1.7 1l1.3-.5 1.1 1.9-1.1.9a7.4 7.4 0 0 1 0 2Z" transform="translate(-2 -2)"></path></svg></button>
+        <div class="avatar" aria-label="User profile">S</div>
+      </div>
+    </header>
+
+    <main id="home" class="dashboard">
+      <aside class="left-rail">
+        <section class="panel date-panel">
+          <div class="panel-kicker">LOCAL TIME</div>
+          <div id="rail-time" class="rail-time mono">--:--</div>
+          <div id="rail-date" class="rail-date">Loading date…</div>
+        </section>
+        <section class="panel monitor-panel">
+          <div class="panel-heading"><div><span class="panel-kicker">SYSTEM MONITOR</span><h2>Live telemetry</h2></div><span class="pulse-tag"><i></i> LIVE</span></div>
+          <div class="metric-row"><div class="metric-label"><span>CPU LOAD</span><strong id="cpu-value">—</strong></div><div class="meter"><span class="meter-fill cpu-fill"></span></div></div>
+          <div class="metric-row"><div class="metric-label"><span>MEMORY</span><strong id="memory-value">—</strong></div><div class="meter"><span class="meter-fill memory-fill"></span></div></div>
+          <div class="metric-row"><div class="metric-label"><span>NETWORK</span><strong id="network-value">—</strong></div><div class="network-bars" aria-label="Decorative network activity"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          <p class="fine-print">Interface visualization only. Device CPU and memory are not exposed by this browser.</p>
+        </section>
+        <section class="panel connections-panel">
+          <div class="panel-kicker">CONNECTIONS</div>
+          <div class="connection-row"><span class="connection-icon">⌘</span><span>Backend</span><span class="state-pill state-pending">NOT CONNECTED</span></div>
+          <div class="connection-row"><span class="connection-icon">✳</span><span>AI engine</span><span class="state-pill state-pending">NOT CONFIGURED</span></div>
+          <div class="connection-row"><span class="connection-icon">◖</span><span>Voice service</span><span class="state-pill state-pending">NOT CONFIGURED</span></div>
+        </section>
+        <div class="rail-footer"><span class="tiny-orbit"></span><span>HUD INTERFACE · PHASE 01</span></div>
+      </aside>
+
+      <section class="center-column" aria-label="Assistant control center">
+        <div class="core-header"><div><span class="eyebrow">PERSONAL ASSISTANT</span><h1>Good day, <span>Sir.</span></h1><p>Your interface is ready. Systems await configuration.</p></div><div class="session-chip"><span class="session-dot"></span> SESSION <b>LOCAL</b></div></div>
+        <div class="reactor-stage" id="reactor-stage" data-state="standby" aria-label="JARVIS core, standby">
+          <div class="reactor-grid" aria-hidden="true"></div>
+          <div class="reactor-halo halo-one" aria-hidden="true"></div><div class="reactor-halo halo-two" aria-hidden="true"></div>
+          <div class="reactor" aria-hidden="true">
+            <div class="reactor-orbit orbit-outer"><i></i><i></i><i></i></div>
+            <div class="reactor-orbit orbit-mid"><i></i><i></i></div>
+            <div class="reactor-ring ring-one"></div><div class="reactor-ring ring-two"></div><div class="reactor-ring ring-three"></div>
+            <div class="reactor-core"><div class="core-diamond"></div><div class="core-sheen"></div></div>
+            <div class="reactor-ticks"></div>
+          </div>
+          <div class="reactor-caption"><span class="state-led"></span><span id="reactor-state">STANDBY</span></div>
+          <div class="reactor-coordinates mono">CORE // 00.01<br>LINK // READY</div>
+          <div class="reactor-coordinates coordinates-right mono">A.I. SYSTEM<br>BUILD 01.0</div>
+        </div>
+        <section class="voice-console panel">
+          <div class="voice-main">
+            <button class="mic-button" id="voice-button" type="button" aria-label="Voice interaction is not available yet" aria-describedby="voice-status"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M9 21.5h6"></path></svg></button>
+            <div class="voice-copy"><span class="panel-kicker">VOICE INTERFACE</span><strong id="voice-status">Voice services not configured</strong><small>Microphone interaction will be enabled in a later phase.</small></div>
+          </div>
+          <div class="voice-visualizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <button class="text-action" id="voice-info" type="button">VOICE SETUP <span>↗</span></button>
+        </section>
+        <section class="quick-section">
+          <div class="section-title"><span class="panel-kicker">QUICK COMMANDS</span><span class="section-rule"></span></div>
+          <div class="quick-grid">
+            <button class="quick-card" data-command="time" type="button"><span class="quick-icon">◷</span><span><b>Tell me the time</b><small>Local device time</small></span><span class="quick-arrow">↗</span></button>
+            <button class="quick-card" data-command="date" type="button"><span class="quick-icon">▦</span><span><b>Tell me the date</b><small>Local device date</small></span><span class="quick-arrow">↗</span></button>
+            <button class="quick-card" data-command="search" type="button"><span class="quick-icon">⌕</span><span><b>Search the internet</b><small>Search integration pending</small></span><span class="quick-arrow">↗</span></button>
+            <button class="quick-card" data-command="status" type="button"><span class="quick-icon">⌁</span><span><b>System status</b><small>View service readiness</small></span><span class="quick-arrow">↗</span></button>
+          </div>
+        </section>
+      </section>
+
+      <aside class="right-column">
+        <section class="panel terminal-panel">
+          <div class="terminal-heading"><div><span class="panel-kicker">COMMUNICATION TERMINAL</span><h2>Conversation</h2></div><button class="subtle-button" id="clear-chat" type="button" title="Clear conversation">CLEAR</button></div>
+          <div class="terminal-feed" id="chat-feed" aria-live="polite" aria-label="Conversation messages">
+            <div class="message assistant-message"><div class="message-avatar">J</div><div class="message-body"><div class="message-meta"><b>J.A.R.V.I.S.</b><span>INTERFACE</span></div><p>Good day, Sir. The HUD is online. Connect the backend and configure your services to begin a conversation.</p><time>JUST NOW</time></div></div>
+          </div>
+          <form class="composer" id="chat-form"><label class="sr-only" for="chat-input">Message JARVIS</label><textarea id="chat-input" rows="1" placeholder="Type a message…" maxlength="4000"></textarea><button type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-8-8 18-2-8-8-2Z"></path><path d="m11 13 5-5"></path></svg></button></form>
+          <div class="terminal-foot"><span><i></i> LOCAL INTERFACE</span><span>AI NOT CONNECTED</span></div>
+        </section>
+        <section class="panel activity-panel"><div class="terminal-heading"><div><span class="panel-kicker">ACTIVITY LOG</span><h2>System events</h2></div><span class="log-count">01</span></div><div id="activity-list" class="activity-list"><div class="activity-item"><span class="activity-line"></span><div><time>NOW</time><p>Interface initialized</p></div><span class="activity-ok">✓</span></div></div></section>
+        <button class="settings-banner" id="open-settings-secondary" type="button"><span class="settings-glyph">⚙</span><span><b>Configure your assistant</b><small>Personalize the JARVIS experience</small></span><span class="quick-arrow">→</span></button>
+      </aside>
+    </main>
+    <footer class="app-footer"><span>J.A.R.V.I.S. <i>PERSONAL INTELLIGENCE SYSTEM</i></span><span>INTERFACE BUILD 01.0 <b>·</b> LOCAL PREVIEW</span></footer>
+  </div>
+
+  <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+    <form method="dialog" class="dialog-top"><div><span class="panel-kicker">PREFERENCES</span><h2 id="settings-title">System settings</h2></div><button class="icon-button close-dialog" value="close" aria-label="Close settings">×</button></form>
+    <div class="settings-content">
+      <div class="settings-notice"><span>i</span><p>Settings are saved in this browser only. API credentials are never requested or stored by this Phase 1 interface.</p></div>
+      <label class="setting-row"><span><b>Interface theme</b><small>Display appearance</small></span><select id="theme-setting"><option value="blue">Holographic blue</option><option value="dim">Low-light cyan</option></select></label>
+      <label class="setting-row"><span><b>Motion effects</b><small>Reactor and HUD animations</small></span><input id="motion-setting" type="checkbox" checked></label>
+      <label class="setting-row"><span><b>Wake-word preference</b><small>“Hey JARVIS” (not active in this phase)</small></span><input id="wake-setting" type="checkbox"></label>
+      <div class="settings-service"><span class="panel-kicker">SERVICE CONFIGURATION</span><p>OpenAI, Fish Audio, speech recognition, memory, and internet search become configurable after the secure backend is implemented.</p></div>
+    </div>
+    <div class="dialog-actions"><span id="settings-saved" aria-live="polite">Changes save automatically</span><button class="primary-button" id="done-settings" type="button">DONE</button></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
