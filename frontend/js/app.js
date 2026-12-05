@@ -4,7 +4,7 @@ const $$ = (selector) => [...document.querySelectorAll(selector)];
 const clockOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
 const dateOptions = { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' };
 let toastTimer;
-let jarvisAudio = null;
+let ultronAudio = null;
 let voiceMuted = false;
 let browserFallbackUtterance = null;
 let speechRecognition = null;
@@ -145,14 +145,14 @@ function runQuickCommand(command) {
 
 function loadPreferences() {
   try {
-    const saved = JSON.parse(localStorage.getItem('jarvis-ui-preferences') || '{}');
+    const saved = JSON.parse(localStorage.getItem('ultron-ui-preferences') || '{}');
     $('#theme-setting').value = saved.theme === 'dim' ? 'dim' : 'blue';
     $('#motion-setting').checked = saved.reduceMotion !== true;
     $('#wake-setting').checked = saved.wakeWord === true;
     $('#memory-setting').checked = saved.memoryEnabled !== false;
     applyPreferences();
   } catch {
-    localStorage.removeItem('jarvis-ui-preferences');
+    localStorage.removeItem('ultron-ui-preferences');
   }
 }
 
@@ -162,7 +162,7 @@ function applyPreferences() {
   document.body.classList.toggle('theme-dim', theme === 'dim');
   document.body.classList.toggle('reduce-motion', reduceMotion);
   try {
-    localStorage.setItem('jarvis-ui-preferences', JSON.stringify({
+    localStorage.setItem('ultron-ui-preferences', JSON.stringify({
       theme,
       reduceMotion,
       wakeWord: $('#wake-setting').checked,
@@ -205,11 +205,11 @@ async function syncBackendStatus() {
 function stopSpeaking() {
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   browserFallbackUtterance = null;
-  if (jarvisAudio) {
-    jarvisAudio.pause();
-    jarvisAudio.currentTime = 0;
-    if (jarvisAudio.src) URL.revokeObjectURL(jarvisAudio.src);
-    jarvisAudio = null;
+  if (ultronAudio) {
+    ultronAudio.pause();
+    ultronAudio.currentTime = 0;
+    if (ultronAudio.src) URL.revokeObjectURL(ultronAudio.src);
+    ultronAudio = null;
   }
   $('#reactor-stage').dataset.state = 'standby';
   $('#reactor-state').textContent = 'STANDBY';
@@ -258,16 +258,16 @@ async function speakResponse(text) {
 
     stopSpeaking();
     const blob = await response.blob();
-    jarvisAudio = new Audio(URL.createObjectURL(blob));
-    jarvisAudio.onended = () => {
-      URL.revokeObjectURL(jarvisAudio.src);
-      jarvisAudio = null;
+    ultronAudio = new Audio(URL.createObjectURL(blob));
+    ultronAudio.onended = () => {
+      URL.revokeObjectURL(ultronAudio.src);
+      ultronAudio = null;
       $('#reactor-stage').dataset.state = 'standby';
       $('#reactor-state').textContent = 'STANDBY';
     };
     $('#reactor-stage').dataset.state = 'speaking';
     $('#reactor-state').textContent = 'SPEAKING';
-    await jarvisAudio.play();
+    await ultronAudio.play();
   } catch {
     systemNotice('Speech playback failed or the browser blocked audio.');
   }

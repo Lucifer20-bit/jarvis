@@ -55,7 +55,7 @@ The server serves both the frontend and API. No API credentials are sent to or s
 
 Internet search uses server-side provider credentials only:
 
-- Set `BRAVE_SEARCH_API_KEY` for Brave Search; otherwise J.A.R.V.I.S. uses DuckDuckGo HTML search.
+- Set `BRAVE_SEARCH_API_KEY` for Brave Search; otherwise U.L.T.R.O.N. uses DuckDuckGo HTML search.
 - `GET /api/search?q=...&limit=5` and `POST /api/search` return titles, snippets, and source URLs.
 - Search responses are clearly labeled as retrieved information in the communication terminal.
 - Provider credentials and API keys never appear in frontend JavaScript or API responses.
