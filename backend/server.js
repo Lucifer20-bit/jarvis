@@ -12,6 +12,7 @@ import conversationsRouter from './routes/conversations.js';
 import settingsRouter from './routes/settings.js';
 import statusRouter from './routes/status.js';
 import voiceRouter from './routes/voice.js';
+import searchRouter from './routes/search.js';
 import memoryRouter from './routes/memory.js';
 import { getOrCreateUser } from './database/db.js';
 import { deleteMemory } from './services/memory.js';
@@ -61,18 +62,16 @@ app.use('/api', rateLimit({
   message: { error: 'Too many requests. Please wait before trying again.' }
 }));
 
-app.use((req, res, next) => {
-  if (req.path.startsWith('/api/memories')) console.log(`Memory request: ${req.method} ${req.path}`);
-  next();
-});
 app.use('/api/chat', chatRouter);
 app.use('/api/conversations', conversationsRouter);
 app.use('/api/settings', settingsRouter);
 app.use('/api/system/status', statusRouter);
 app.use('/api/voice', voiceRouter);
+app.use('/api/search', searchRouter);
 app.use((req, res, next) => {
-  if (req.method !== 'DELETE' || !/^\/api\/memories\/\d+$/.test(req.path)) return next();
-  const memoryId = Number(req.path.split('/').pop());
+  const deleteMatch = /^\/api\/memories\/(\d+)(?:\/delete)?$/.exec(req.path);
+  if (!['DELETE', 'POST'].includes(req.method) || !deleteMatch) return next();
+  const memoryId = Number(deleteMatch[1]);
   if (!Number.isInteger(memoryId) || memoryId < 1) {
     return res.status(400).json({ error: 'Invalid memory ID' });
   }

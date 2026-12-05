@@ -85,6 +85,38 @@ function systemNotice(message) {
   $('#chat-feed').scrollTop = $('#chat-feed').scrollHeight;
 }
 
+async function runInternetSearch(query) {
+  appendMessage(`Search request: ${query}`, 'user-message');
+  $('#reactor-stage').dataset.state = 'processing';
+  $('#reactor-state').textContent = 'SEARCHING';
+  try {
+    const response = await fetch('/api/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query, limit: 5 })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Search failed');
+
+    if (!data.results.length) {
+      systemNotice(`No indexed web results were returned for “${query}”.`);
+      recordActivity('Web search returned no results', '—');
+    } else {
+      const lines = data.results.map((result, index) =>
+        `${index + 1}. ${result.title}\n${result.snippet || 'No snippet provided.'}\n${result.url}`
+      );
+      appendMessage(`Retrieved by ${data.provider}:\n\n${lines.join('\n\n')}`, 'assistant-message');
+      recordActivity(`Web search completed · ${data.provider}`);
+    }
+  } catch (error) {
+    systemNotice(error.message || 'Internet search failed.');
+    recordActivity('Web search failed', '—');
+  } finally {
+    $('#reactor-stage').dataset.state = 'standby';
+    $('#reactor-state').textContent = 'STANDBY';
+  }
+}
+
 function runQuickCommand(command) {
   if (command === 'time') {
     const value = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date());
@@ -104,8 +136,9 @@ function runQuickCommand(command) {
     return;
   }
   if (command === 'search') {
-    systemNotice('Internet search is not available yet. The search service will be connected in a later phase; no results have been retrieved.');
-    recordActivity('Search requested · unavailable', '—');
+    const query = window.prompt('What would you like to search for?');
+    if (!query || !query.trim()) return;
+    runInternetSearch(query.trim());
   }
 }
 
@@ -341,7 +374,11 @@ async function refreshMemories() {
       remove.type = 'button';
       remove.textContent = 'DELETE';
       remove.addEventListener('click', async () => {
-        const deleted = await fetch(`/api/memories/${memory.id}/delete`, { method: 'POST' });
+        const deleted = await fetch('/api/memories', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ deleteId: memory.id })
+        });
         if (deleted.ok) {
           item.remove();
           showToast('Memory deleted.');
