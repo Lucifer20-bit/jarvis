@@ -13,6 +13,7 @@ import settingsRouter from './routes/settings.js';
 import statusRouter from './routes/status.js';
 import voiceRouter from './routes/voice.js';
 import searchRouter from './routes/search.js';
+import voiceAgentRouter from './routes/voiceAgent.js';
 import memoryRouter from './routes/memory.js';
 import { getOrCreateUser } from './database/db.js';
 import { deleteMemory } from './services/memory.js';
@@ -45,7 +46,7 @@ app.use(session({
   secret: process.env.SESSION_SECRET || 'development-session-secret-change-before-deployment',
   resave: false,
   saveUninitialized: true,
-  name: 'jarvis.sid',
+  name: 'ultron.sid',
   cookie: {
     httpOnly: true,
     sameSite: 'lax',
@@ -68,6 +69,7 @@ app.use('/api/settings', settingsRouter);
 app.use('/api/system/status', statusRouter);
 app.use('/api/voice', voiceRouter);
 app.use('/api/search', searchRouter);
+app.use('/api/voice-agent', voiceAgentRouter);
 app.use((req, res, next) => {
   const deleteMatch = /^\/api\/memories\/(\d+)(?:\/delete)?$/.exec(req.path);
   if (!['DELETE', 'POST'].includes(req.method) || !deleteMatch) return next();
@@ -114,6 +116,6 @@ app.use((error, req, res, next) => {
 });
 
 app.listen(port, '0.0.0.0', () => {
-  console.log(`J.A.R.V.I.S. backend listening on http://localhost:${port}`);
+  console.log(`U.L.T.R.O.N. backend listening on http://localhost:${port}`);
   console.log(`OpenAI: ${process.env.OPENAI_API_KEY ? 'configured' : 'not configured'}`);
 });

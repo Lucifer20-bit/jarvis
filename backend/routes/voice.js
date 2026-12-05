@@ -37,9 +37,15 @@ router.post('/tts', async (req, res) => {
     if (error.code === 'FISH_NOT_CONFIGURED') {
       return res.status(503).json({ error: error.message, code: error.code });
     }
-    res.status(error.status && error.status >= 400 && error.status < 500 ? 502 : 502).json({
-      error: 'Fish Audio could not generate speech.',
-      code: error.code || 'FISH_REQUEST_FAILED'
+    const referenceMissing = error.providerMessage && /reference not found/i.test(error.providerMessage);
+    res.status(referenceMissing ? 503 : 502).json({
+      error: referenceMissing
+        ? 'The configured Fish Audio voice reference was not found.'
+        : 'Fish Audio could not generate speech.',
+      code: referenceMissing ? 'FISH_REFERENCE_NOT_FOUND' : (error.code || 'FISH_REQUEST_FAILED'),
+      setup: referenceMissing
+        ? 'Set FISH_REFERENCE_ID to a reference ID owned by or shared with this Fish Audio account, then restart U.L.T.R.O.N.'
+        : undefined
     });
   }
 });

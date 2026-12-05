@@ -32,7 +32,7 @@ async function searchBrave(query, limit) {
 async function searchDuckDuckGo(query, limit) {
   const response = await fetch(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`, {
     headers: {
-      'User-Agent': 'JARVIS-Personal-Assistant/1.0',
+      'User-Agent': 'ULTRON-Personal-Assistant/1.0',
       Accept: 'text/html'
     }
   });

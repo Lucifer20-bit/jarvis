@@ -6,6 +6,7 @@ const dateOptions = { weekday: 'long', month: 'long', day: 'numeric', year: 'num
 let toastTimer;
 let jarvisAudio = null;
 let voiceMuted = false;
+let browserFallbackUtterance = null;
 let speechRecognition = null;
 let isListening = false;
 let wakeWordAwaitingCommand = false;
@@ -57,13 +58,13 @@ function appendMessage(text, kind = 'assistant-message') {
   message.className = `message ${kind}`;
   const avatar = document.createElement('div');
   avatar.className = 'message-avatar';
-  avatar.textContent = kind === 'user-message' ? 'S' : 'J';
+  avatar.textContent = kind === 'user-message' ? 'S' : 'U';
   const body = document.createElement('div');
   body.className = 'message-body';
   const meta = document.createElement('div');
   meta.className = 'message-meta';
   const author = document.createElement('b');
-  author.textContent = kind === 'user-message' ? 'YOU' : 'J.A.R.V.I.S.';
+  author.textContent = kind === 'user-message' ? 'YOU' : 'U.L.T.R.O.N.';
   const tag = document.createElement('span');
   tag.textContent = kind === 'user-message' ? 'LOCAL' : 'SYSTEM';
   meta.append(author, tag);
@@ -202,6 +203,8 @@ async function syncBackendStatus() {
 }
 
 function stopSpeaking() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  browserFallbackUtterance = null;
   if (jarvisAudio) {
     jarvisAudio.pause();
     jarvisAudio.currentTime = 0;
@@ -210,6 +213,33 @@ function stopSpeaking() {
   }
   $('#reactor-stage').dataset.state = 'standby';
   $('#reactor-state').textContent = 'STANDBY';
+}
+
+function speakWithBrowserFallback(text) {
+  if (!('speechSynthesis' in window)) {
+    systemNotice('Fish Audio failed and this browser does not provide speech synthesis fallback.');
+    return;
+  }
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'en-GB';
+  utterance.rate = 0.96;
+  utterance.pitch = 0.82;
+  const voices = window.speechSynthesis.getVoices();
+  utterance.voice = voices.find((voice) => voice.lang?.startsWith('en-GB'))
+    || voices.find((voice) => voice.lang?.startsWith('en'))
+    || null;
+  browserFallbackUtterance = utterance;
+  utterance.onstart = () => {
+    $('#reactor-stage').dataset.state = 'speaking';
+    $('#reactor-state').textContent = 'FALLBACK SPEAKING';
+  };
+  utterance.onend = () => {
+    browserFallbackUtterance = null;
+    $('#reactor-stage').dataset.state = 'standby';
+    $('#reactor-state').textContent = 'STANDBY';
+  };
+  window.speechSynthesis.speak(utterance);
+  systemNotice('Fish Audio unavailable; speaking with the browser voice fallback. It is not the configured Fish voice.');
 }
 
 async function speakResponse(text) {
@@ -222,7 +252,7 @@ async function speakResponse(text) {
     });
     if (!response.ok) {
       const data = await response.json();
-      systemNotice(data.setup || data.error || 'Fish Audio could not generate speech.');
+      speakWithBrowserFallback(text);
       return;
     }
 
@@ -284,12 +314,12 @@ function createSpeechRecognition() {
         wakeWordAwaitingCommand = false;
         startVoiceTurn(normalized);
       } else {
-        const containsWakeWord = /^hey\s+jarvis\b/i.test(normalized);
+        const containsWakeWord = /^hey\s+ultron\b/i.test(normalized);
         if ($('#wake-setting').checked && !containsWakeWord) {
-          $('#voice-status').textContent = 'Say Hey JARVIS first';
+          $('#voice-status').textContent = 'Say Hey U.L.T.R.O.N. first';
           return;
         }
-        startVoiceTurn(normalized.replace(/^hey\s+jarvis[,\s]?/i, '').trim());
+        startVoiceTurn(normalized.replace(/^hey\s+(?:u\.?l?\.?t?\.?r?\.?o?\.?n?\.?|ultron)[,\s]?/i, '').trim());
       }
     }
   };
@@ -428,6 +458,24 @@ function initialize() {
   $('#open-settings').addEventListener('click', () => { openSettings(); void refreshMemories(); });
   $('#open-settings-secondary').addEventListener('click', () => { openSettings(); void refreshMemories(); });
   $('#done-settings').addEventListener('click', () => $('#settings-dialog').close());
+  $('#create-ultron-agent').addEventListener('click', async () => {
+    $('#create-ultron-agent').disabled = true;
+    try {
+      const response = await fetch('/api/voice-agent/agents', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ firstMessage: 'Good evening, Sir. U.L.T.R.O.N. is online. How may I assist?' })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.setup || data.error || data.details || 'Agent creation failed');
+      showToast(`U.L.T.R.O.N. published. Set FISH_AGENT_ID=${data.agentId} in .env and restart.`);
+      $('#create-ultron-agent').textContent = 'AGENT CREATED';
+    } catch (error) {
+      showToast(error.message);
+    } finally {
+      $('#create-ultron-agent').disabled = false;
+    }
+  });
   $('#refresh-memories').addEventListener('click', refreshMemories);
   ['#theme-setting', '#motion-setting', '#wake-setting', '#memory-setting'].forEach((selector) => {
     $(selector).addEventListener('change', applyPreferences);
@@ -443,7 +491,7 @@ function initialize() {
   }
   $('#voice-button').addEventListener('click', () => startListening({ wakeCommand: $('#wake-setting').checked }));
   $('#mic-status').addEventListener('click', () => startListening({ wakeCommand: $('#wake-setting').checked }));
-  $('#voice-info').addEventListener('click', () => showToast('Set FISH_REFERENCE_ID in .env to enable the configured JARVIS voice.'));
+  $('#voice-info').addEventListener('click', () => showToast('Set FISH_REFERENCE_ID in .env to enable the configured U.L.T.R.O.N. voice.'));
   $('#stop-speaking').addEventListener('click', () => {
     stopSpeaking();
     showToast('Speech playback stopped.');
@@ -452,7 +500,7 @@ function initialize() {
     voiceMuted = !voiceMuted;
     $('#mute-speaking').textContent = voiceMuted ? 'UNMUTE' : 'MUTE';
     if (voiceMuted) stopSpeaking();
-    showToast(voiceMuted ? 'JARVIS speech muted.' : 'JARVIS speech unmuted.');
+    showToast(voiceMuted ? 'U.L.T.R.O.N. speech muted.' : 'U.L.T.R.O.N. speech unmuted.');
   });
 
   $$('.quick-card').forEach((button) => {
@@ -520,7 +568,7 @@ function initialize() {
 
   $('#wake-setting').addEventListener('change', () => {
     if ($('#wake-setting').checked) {
-      showToast('Wake-word preference saved. Press the microphone and say Hey JARVIS to activate a turn.');
+      showToast('Wake-word preference saved. Press the microphone and say Hey U.L.T.R.O.N. to activate a turn.');
     }
   });
 }

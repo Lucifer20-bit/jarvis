@@ -20,7 +20,7 @@ router.post('/', async (req, res) => {
     return res.status(503).json({
       error: 'OpenAI is not configured.',
       code: 'OPENAI_NOT_CONFIGURED',
-      setup: 'Set OPENAI_API_KEY and OPENAI_MODEL in the root .env file, then restart J.A.R.V.I.S.'
+      setup: 'Set OPENAI_API_KEY and OPENAI_MODEL in the root .env file, then restart U.L.T.R.O.N.'
     });
   }
 
@@ -94,7 +94,7 @@ router.post('/', async (req, res) => {
     return res.status(status).json({
       error: status === 503
         ? 'OpenAI is not configured.'
-        : 'J.A.R.V.I.S. could not obtain a response from OpenAI.',
+        : 'U.L.T.R.O.N. could not obtain a response from OpenAI.',
       code: error.code || 'OPENAI_REQUEST_FAILED',
       conversationId: conversation.conversation_uuid
     });

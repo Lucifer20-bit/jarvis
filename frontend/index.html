@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#030912">
-  <meta name="description" content="J.A.R.V.I.S. personal assistant interface">
-  <title>J.A.R.V.I.S. — Personal Intelligence</title>
+  <meta name="description" content="U.L.T.R.O.N. personal assistant interface">
+  <title>U.L.T.R.O.N. — Personal Intelligence</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -17,9 +17,9 @@
   <div class="ambient ambient-b" aria-hidden="true"></div>
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="#home" aria-label="JARVIS home">
+      <a class="brand" href="#home" aria-label="ULTRON home">
         <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
-        <span class="brand-copy"><strong>J.A.R.V.I.S.</strong><small>PERSONAL INTELLIGENCE</small></span>
+        <span class="brand-copy"><strong>U.L.T.R.O.N.</strong><small>PERSONAL INTELLIGENCE</small></span>
       </a>
       <div class="topbar-center"><span class="online-dot"></span><span>SYSTEM ONLINE</span><span class="divider"></span><span id="header-time" class="mono">--:--:--</span></div>
       <div class="topbar-actions">
@@ -54,7 +54,7 @@
 
       <section class="center-column" aria-label="Assistant control center">
         <div class="core-header"><div><span class="eyebrow">PERSONAL ASSISTANT</span><h1>Good day, <span>Sir.</span></h1><p>Your interface is ready. Systems await configuration.</p></div><div class="session-chip"><span class="session-dot"></span> SESSION <b>LOCAL</b></div></div>
-        <div class="reactor-stage" id="reactor-stage" data-state="standby" aria-label="JARVIS core, standby">
+        <div class="reactor-stage" id="reactor-stage" data-state="standby" aria-label="U.L.T.R.O.N. core, standby">
           <div class="reactor-grid" aria-hidden="true"></div>
           <div class="reactor-halo halo-one" aria-hidden="true"></div><div class="reactor-halo halo-two" aria-hidden="true"></div>
           <div class="reactor" aria-hidden="true">
@@ -91,16 +91,16 @@
         <section class="panel terminal-panel">
           <div class="terminal-heading"><div><span class="panel-kicker">COMMUNICATION TERMINAL</span><h2>Conversation</h2></div><button class="subtle-button" id="clear-chat" type="button" title="Clear conversation">CLEAR</button></div>
           <div class="terminal-feed" id="chat-feed" aria-live="polite" aria-label="Conversation messages">
-            <div class="message assistant-message"><div class="message-avatar">J</div><div class="message-body"><div class="message-meta"><b>J.A.R.V.I.S.</b><span>INTERFACE</span></div><p>Good day, Sir. The HUD is online. Connect the backend and configure your services to begin a conversation.</p><time>JUST NOW</time></div></div>
+            <div class="message assistant-message"><div class="message-avatar">U</div><div class="message-body"><div class="message-meta"><b>U.L.T.R.O.N.</b><span>INTERFACE</span></div><p>Good day, Sir. The HUD is online. Connect the backend and configure your services to begin a conversation.</p><time>JUST NOW</time></div></div>
           </div>
-          <form class="composer" id="chat-form"><label class="sr-only" for="chat-input">Message JARVIS</label><textarea id="chat-input" rows="1" placeholder="Type a message…" maxlength="4000"></textarea><button type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-8-8 18-2-8-8-2Z"></path><path d="m11 13 5-5"></path></svg></button></form>
+          <form class="composer" id="chat-form"><label class="sr-only" for="chat-input">Message U.L.T.R.O.N.</label><textarea id="chat-input" rows="1" placeholder="Type a message…" maxlength="4000"></textarea><button type="submit" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-8-8 18-2-8-8-2Z"></path><path d="m11 13 5-5"></path></svg></button></form>
           <div class="terminal-foot"><span><i></i> LOCAL INTERFACE</span><span>AI NOT CONNECTED</span></div>
         </section>
         <section class="panel activity-panel"><div class="terminal-heading"><div><span class="panel-kicker">ACTIVITY LOG</span><h2>System events</h2></div><span class="log-count">01</span></div><div id="activity-list" class="activity-list"><div class="activity-item"><span class="activity-line"></span><div><time>NOW</time><p>Interface initialized</p></div><span class="activity-ok">✓</span></div></div></section>
-        <button class="settings-banner" id="open-settings-secondary" type="button"><span class="settings-glyph">⚙</span><span><b>Configure your assistant</b><small>Personalize the JARVIS experience</small></span><span class="quick-arrow">→</span></button>
+        <button class="settings-banner" id="open-settings-secondary" type="button"><span class="settings-glyph">⚙</span><span><b>Configure your assistant</b><small>Personalize the U.L.T.R.O.N. experience</small></span><span class="quick-arrow">→</span></button>
       </aside>
     </main>
-    <footer class="app-footer"><span>J.A.R.V.I.S. <i>PERSONAL INTELLIGENCE SYSTEM</i></span><span>INTERFACE BUILD 01.0 <b>·</b> LOCAL PREVIEW</span></footer>
+    <footer class="app-footer"><span>U.L.T.R.O.N. <i>PERSONAL INTELLIGENCE SYSTEM</i></span><span>INTERFACE BUILD 01.0 <b>·</b> LOCAL PREVIEW</span></footer>
   </div>
 
   <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
@@ -109,13 +109,27 @@
       <div class="settings-notice"><span>i</span><p>Settings are saved in this browser only. API credentials are never requested or stored by this Phase 1 interface.</p></div>
       <label class="setting-row"><span><b>Interface theme</b><small>Display appearance</small></span><select id="theme-setting"><option value="blue">Holographic blue</option><option value="dim">Low-light cyan</option></select></label>
       <label class="setting-row"><span><b>Motion effects</b><small>Reactor and HUD animations</small></span><input id="motion-setting" type="checkbox" checked></label>
-      <label class="setting-row"><span><b>Wake-word preference</b><small>“Hey JARVIS” browser activation</small></span><input id="wake-setting" type="checkbox"></label>
+      <label class="setting-row"><span><b>Wake-word preference</b><small>“Hey U.L.T.R.O.N.” browser activation</small></span><input id="wake-setting" type="checkbox"></label>
       <label class="setting-row"><span><b>Conversation memory</b><small>Allow authorized preferences to be recalled</small></span><input id="memory-setting" type="checkbox" checked></label>
       <div class="memory-manager"><div class="memory-manager-heading"><span><b>Stored memories</b><small>Session-authorized local records</small></span><button id="refresh-memories" type="button">REFRESH</button></div><div id="memory-list" class="memory-list"><p>No memories loaded.</p></div></div>
-      <div class="settings-service"><span class="panel-kicker">SERVICE CONFIGURATION</span><p>OpenAI, Fish Audio, speech recognition, memory, and internet search become configurable after the secure backend is implemented.</p></div>
+      <div class="settings-service"><span class="panel-kicker">FISH VOICE AGENT</span><p>Create and publish U.L.T.R.O.N. when an Agent-scoped Fish API key is configured.</p><button class="primary-button" id="create-ultron-agent" type="button">CREATE AGENT</button></div>
     </div>
     <div class="dialog-actions"><span id="settings-saved" aria-live="polite">Changes save automatically</span><button class="primary-button" id="done-settings" type="button">DONE</button></div>
   </dialog>
+  <fish-agent agent-name="U.L.T.R.O.N."></fish-agent>
+  <script src="https://unpkg.com/@fishaudio/agent-widget-embed" async></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const agent = document.querySelector('fish-agent');
+      if (!agent) return;
+      agent.sessionTokenProvider = async () => {
+        const response = await fetch('/api/voice-agent/session', { method: 'POST' });
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.setup || body.error || 'Could not start U.L.T.R.O.N. voice session');
+        return body;
+      };
+    });
+  </script>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

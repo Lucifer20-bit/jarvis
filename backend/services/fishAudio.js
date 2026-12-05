@@ -80,6 +80,12 @@ export async function generateFishSpeech({ text, format = 'mp3', timeoutMs = 600
       const error = new Error(`Fish Audio returned ${response.status}: ${detail.slice(0, 300)}`);
       error.code = 'FISH_REQUEST_FAILED';
       error.status = response.status;
+      try {
+        const providerData = JSON.parse(detail);
+        error.providerMessage = providerData.message || providerData.error || detail.slice(0, 300);
+      } catch {
+        error.providerMessage = detail.slice(0, 300);
+      }
       throw error;
     }
 

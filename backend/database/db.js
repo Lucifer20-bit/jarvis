@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const backendDir = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const databasePath = process.env.DATABASE_PATH || path.join(backendDir, 'jarvis.db');
+const databasePath = process.env.DATABASE_PATH || path.join(backendDir, 'ultron.db');
 
 export const db = new DatabaseSync(databasePath);
 db.exec('PRAGMA journal_mode = WAL;');

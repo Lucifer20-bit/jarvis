@@ -1,6 +1,6 @@
 import OpenAI from 'openai';
 
-const JARVIS_INSTRUCTIONS = `You are J.A.R.V.I.S., a sophisticated personal AI assistant.
+const ULTRON_INSTRUCTIONS = `You are U.L.T.R.O.N., a sophisticated personal AI assistant.
 Address the user as “Sir” when natural, but do not repeat it every turn.
 Be calm, composed, articulate, respectful, and concise. Explain technical subjects clearly.
 Distinguish retrieved facts from assumptions. Never claim an operation succeeded unless it is confirmed.
@@ -33,7 +33,7 @@ export async function generateResponse({ messages, timeoutMs = 45000 }) {
   try {
     const response = await client.responses.create({
       model: status.model,
-      instructions: JARVIS_INSTRUCTIONS,
+      instructions: ULTRON_INSTRUCTIONS,
       input
     }, { signal: controller.signal });
 
