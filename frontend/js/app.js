@@ -194,7 +194,9 @@ async function syncBackendStatus() {
       if (!voice.configured) {
         $('.voice-copy small').textContent = 'Fish Audio voice reference not configured.';
       } else {
-        $('.voice-copy small').textContent = `${voice.model} · ${speechRecognition ? 'Speech recognition ready' : 'Speech recognition unavailable'}`;
+        $('.voice-copy small').textContent = voice.agentConfigured
+        ? 'Published U.L.T.R.O.N. voice agent · Browser call ready'
+        : 'Fish Agent configuration required';
       }
     }
   } catch {

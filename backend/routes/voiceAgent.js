@@ -7,7 +7,7 @@ router.get('/config', (req, res) => {
     provider: 'Fish Audio Voice Agents',
     configured: Boolean(process.env.FISH_API_KEY),
     agentConfigured: Boolean(process.env.FISH_AGENT_ID),
-    voiceConfigured: Boolean(process.env.FISH_AGENT_VOICE_ID)
+    voiceConfigured: Boolean(process.env.FISH_AGENT_ID)
   });
 });
 

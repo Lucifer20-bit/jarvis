@@ -94,7 +94,9 @@ router.post('/', async (req, res) => {
     return res.status(status).json({
       error: status === 503
         ? 'OpenAI is not configured.'
-        : 'U.L.T.R.O.N. could not obtain a response from OpenAI.',
+        : (error.code === 'credit_balance_exhausted'
+          ? 'U.L.T.R.O.N. typed chat is unavailable because the OpenAI account has exhausted its credit balance.'
+          : 'U.L.T.R.O.N. could not obtain a response from OpenAI.'),
       code: error.code || 'OPENAI_REQUEST_FAILED',
       conversationId: conversation.conversation_uuid
     });
