@@ -184,6 +184,7 @@ async function syncBackendStatus() {
     if (pills[1]) { pills[1].textContent = status.openai === 'configured' ? 'CONFIGURED' : 'NOT CONFIGURED'; pills[1].className = `state-pill ${status.openai === 'configured' ? 'state-ready' : 'state-pending'}`; }
     if (pills[2]) { pills[2].textContent = status.voice === 'configured' ? 'CONFIGURED' : 'NOT CONFIGURED'; pills[2].className = `state-pill ${status.voice === 'configured' ? 'state-ready' : 'state-pending'}`; }
     $('.terminal-foot span:last-child').textContent = status.openai === 'configured' ? 'AI ONLINE' : 'AI NOT CONFIGURED';
+    $('.connections-panel').dataset.searchProvider = status.searchProvider || 'DuckDuckGo';
 
     const voiceResponse = await fetch('/api/voice/config');
     if (voiceResponse.ok) {

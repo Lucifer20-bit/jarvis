@@ -40,22 +40,36 @@ async function searchDuckDuckGo(query, limit) {
   const html = await response.text();
 
   const results = [];
-  const titlePattern = /<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gis;
-  let match;
-  while ((match = titlePattern.exec(html)) && results.length < limit) {
-    let url = decodeHtml(match[1]);
-    const uddgMatch = url.match(/[?&]uddg=([^&]+)/);
-    if (uddgMatch) url = decodeURIComponent(uddgMatch[1]);
+  const titlePatterns = [
+    /<a[^>]*href="([^"]+)"[^>]*class="[^"]*result__a[^"]*"[^>]*>(.*?)<\/a>/gis,
+    /<a[^>]*class="[^"]*result__a[^"]*"[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gis
+  ];
 
-    const snippetPattern = /<a[^>]*class="result__snippet"[^>]*>(.*?)<\/a>/is;
-    const snippetMatch = snippetPattern.exec(html.slice(match.index + match[0].length));
-    results.push({
-      title: decodeHtml(match[2]),
-      url,
-      snippet: snippetMatch ? decodeHtml(snippetMatch[1]) : ''
-    });
+  for (const titlePattern of titlePatterns) {
+    let match;
+    while ((match = titlePattern.exec(html)) && results.length < limit) {
+      let url = decodeHtml(match[1]);
+      const uddgMatch = url.match(/[?&]uddg=([^&]+)/);
+      if (uddgMatch) {
+        url = decodeURIComponent(uddgMatch[1].replace(/&amp;.*/, ''));
+      } else if (url.startsWith('//')) {
+        url = `https:${url}`;
+      }
+
+      const nextRegion = html.slice(match.index + match[0].length, match.index + match[0].length + 4000);
+      const snippetMatch = /<a[^>]*class="[^"]*result__snippet[^"]*"[^>]*>(.*?)<\/a>/is.exec(nextRegion)
+        || /<div[^>]*class="[^"]*result__snippet[^"]*"[^>]*>(.*?)<\/div>/is.exec(nextRegion);
+      results.push({
+        title: decodeHtml(match[2]),
+        url,
+        snippet: snippetMatch ? decodeHtml(snippetMatch[1]) : ''
+      });
+    }
   }
-  return results;
+
+  const unique = new Map();
+  for (const result of results) unique.set(result.url, result);
+  return [...unique.values()].slice(0, limit);
 }
 
 export async function webSearch(query, limit = 5) {

@@ -13,6 +13,8 @@ router.get('/', (req, res) => {
     aiModel: openai.model,
     voice: process.env.FISH_API_KEY ? 'configured' : 'not-configured',
     voiceModel: process.env.FISH_TTS_MODEL || 's2.1-pro',
+    searchProvider: process.env.BRAVE_SEARCH_API_KEY ? 'Brave Search' : 'DuckDuckGo',
+    searchConfigured: true,
     realtime: 'local-session-only',
     host: {
       platform: os.platform(),
